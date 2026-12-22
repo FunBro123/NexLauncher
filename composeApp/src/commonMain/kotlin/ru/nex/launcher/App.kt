@@ -50,7 +50,7 @@ private enum class LauncherSection(val label: String, val symbol: String) {
 @Composable
 fun App() {
     var section by remember { mutableStateOf(LauncherSection.HOME) }
-    var selectedProfile by remember { mutableStateOf("Выживание") }
+    var selectedProfile by remember { mutableStateOf(LocalProfileStorage.loadSelectedProfile() ?: "Выживание") }
     var notice by remember { mutableStateOf("Добро пожаловать в NexLauncher Preview") }
     var nicknameInput by remember { mutableStateOf(LocalProfileStorage.loadNickname().orEmpty()) }
     var localNickname by remember { mutableStateOf(LocalProfileStorage.loadNickname()) }
@@ -91,7 +91,10 @@ fun App() {
                 when (section) {
                     LauncherSection.HOME -> HomeScreen(
                         selectedProfile = selectedProfile,
-                        onProfileChange = { selectedProfile = it },
+                        onProfileChange = {
+                            selectedProfile = it
+                            LocalProfileStorage.saveSelectedProfile(it)
+                        },
                         onLaunch = {
                             notice = "Игровой запуск пока не подключён. Это Preview-интерфейс, а не готовый игровой клиент."
                         },
