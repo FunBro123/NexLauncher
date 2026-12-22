@@ -22,6 +22,13 @@ jobs:
           gradle-version: '8.13'
       - name: Assemble Android debug APK
         run: gradle :composeApp:assembleDebug
+      - name: Upload Android preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexlauncher-android-preview
+          path: composeApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
   desktop:
     name: Desktop compile
     strategy:
