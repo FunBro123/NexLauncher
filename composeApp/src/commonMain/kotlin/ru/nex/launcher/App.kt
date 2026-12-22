@@ -1,5 +1,7 @@
 package ru.nex.launcher
 
+import ru.nex.launcher.storage.LocalProfileStorage
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
