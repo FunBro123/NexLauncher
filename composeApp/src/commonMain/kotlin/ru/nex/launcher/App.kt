@@ -52,8 +52,8 @@ fun App() {
     var section by remember { mutableStateOf(LauncherSection.HOME) }
     var selectedProfile by remember { mutableStateOf("Выживание") }
     var notice by remember { mutableStateOf("Добро пожаловать в NexLauncher Preview") }
-    var nicknameInput by remember { mutableStateOf("") }
-    var localNickname by remember { mutableStateOf<String?>(null) }
+    var nicknameInput by remember { mutableStateOf(LocalProfileStorage.loadNickname().orEmpty()) }
+    var localNickname by remember { mutableStateOf(LocalProfileStorage.loadNickname()) }
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -77,13 +77,16 @@ fun App() {
                 LocalAccountScreen(
                     nickname = nicknameInput,
                     onNicknameChange = { nicknameInput = it.filter { ch -> ch in 'a'..'z' || ch in 'A'..'Z' || ch in '0'..'9' || ch == 95.toChar() }.take(16) },
-                    onContinue = { localNickname = nicknameInput }
+                    onContinue = {
+                        LocalProfileStorage.saveNickname(nicknameInput)
+                        localNickname = nicknameInput
+                    }
                 )
             } else Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Header(localNickname.orEmpty())
+                Header(localNickname.orEmpty(), onChangeAccount = { localNickname = null })
                 NavigationBar(section = section, onSelect = { section = it })
                 when (section) {
                     LauncherSection.HOME -> HomeScreen(
@@ -139,7 +142,7 @@ fun App() {
 }
 
 @Composable
-private fun Header(nickname: String) {
+private fun Header(nickname: String, onChangeAccount: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -156,6 +159,9 @@ private fun Header(nickname: String) {
                 Text("NEX", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                 Text("LAUNCHER", color = Color(0xFF91A0AE), fontSize = 9.sp, letterSpacing = 2.5.sp)
                 Text("Игрок: $nickname", color = Color(0xFFB7F36B), fontSize = 10.sp)
+                Surface(onClick = onChangeAccount, color = Color.White.copy(alpha = 0.06f), shape = RoundedCornerShape(8.dp)) {
+                    Text("СМЕНИТЬ ПРОФИЛЬ", color = Color(0xFF9EADBC), fontSize = 8.sp, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp))
+                }
             }
         }
         Surface(
