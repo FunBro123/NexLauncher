@@ -76,14 +76,14 @@ fun App() {
             if (localNickname == null) {
                 LocalAccountScreen(
                     nickname = nicknameInput,
-                    onNicknameChange = { nicknameInput = it.filter { ch -> ch.isLetterOrDigit() || ch == 95.toChar() }.take(16) },
+                    onNicknameChange = { nicknameInput = it.filter { ch -> ch in 'a'..'z' || ch in 'A'..'Z' || ch in '0'..'9' || ch == 95.toChar() }.take(16) },
                     onContinue = { localNickname = nicknameInput }
                 )
             } else Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Header()
+                Header(localNickname.orEmpty())
                 NavigationBar(section = section, onSelect = { section = it })
                 when (section) {
                     LauncherSection.HOME -> HomeScreen(
@@ -139,7 +139,7 @@ fun App() {
 }
 
 @Composable
-private fun Header() {
+private fun Header(nickname: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -155,6 +155,7 @@ private fun Header() {
             Column {
                 Text("NEX", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                 Text("LAUNCHER", color = Color(0xFF91A0AE), fontSize = 9.sp, letterSpacing = 2.5.sp)
+                Text("Игрок: $nickname", color = Color(0xFFB7F36B), fontSize = 10.sp)
             }
         }
         Surface(
@@ -322,7 +323,7 @@ private fun LocalAccountScreen(
     onNicknameChange: (String) -> Unit,
     onContinue: () -> Unit
 ) {
-    val validNickname = nickname.length in 3..16 && nickname.all { it.isLetterOrDigit() || it == 95.toChar() }
+    val validNickname = nickname.length in 3..16 && nickname.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == 95.toChar() }
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
