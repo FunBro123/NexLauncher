@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 actual object LocalProfileStorage {
     private const val PREFS_NAME = "nex_launcher_local_profile"
     private const val KEY_NICKNAME = "player_nickname"
+    private const val KEY_PROFILE = "selected_game_profile"
 
     private var preferences: SharedPreferences? = null
 
@@ -21,5 +22,12 @@ actual object LocalProfileStorage {
 
     actual fun saveNickname(nickname: String) {
         preferences?.edit()?.putString(KEY_NICKNAME, nickname)?.apply()
+    }
+
+    actual fun loadSelectedProfile(): String? =
+        preferences?.getString(KEY_PROFILE, null)
+
+    actual fun saveSelectedProfile(profile: String) {
+        preferences?.edit()?.putString(KEY_PROFILE, profile)?.apply()
     }
 }
