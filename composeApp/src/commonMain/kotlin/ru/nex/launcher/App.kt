@@ -22,6 +22,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -51,6 +52,8 @@ fun App() {
     var section by remember { mutableStateOf(LauncherSection.HOME) }
     var selectedProfile by remember { mutableStateOf("Выживание") }
     var notice by remember { mutableStateOf("Добро пожаловать в NexLauncher Preview") }
+    var nicknameInput by remember { mutableStateOf("") }
+    var localNickname by remember { mutableStateOf<String?>(null) }
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -70,7 +73,13 @@ fun App() {
                 )
                 .padding(18.dp)
         ) {
-            Column(
+            if (localNickname == null) {
+                LocalAccountScreen(
+                    nickname = nicknameInput,
+                    onNicknameChange = { nicknameInput = it.filter { ch -> ch.isLetterOrDigit() || ch == 95.toChar() }.take(16) },
+                    onContinue = { localNickname = nicknameInput }
+                )
+            } else Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -303,5 +312,75 @@ private fun InfoTile(label: String, value: String, modifier: Modifier = Modifier
             Text(label, color = Color(0xFF82909E), fontSize = 9.sp, letterSpacing = 1.sp)
             Text(value, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
+    }
+}
+
+
+@Composable
+private fun LocalAccountScreen(
+    nickname: String,
+    onNicknameChange: (String) -> Unit,
+    onContinue: () -> Unit
+) {
+    val validNickname = nickname.length in 3..16 && nickname.all { it.isLetterOrDigit() || it == 95.toChar() }
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        GlassCard {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text("NEX ACCOUNT", color = Color(0xFFB7F36B), fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text("Добро пожаловать!", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "Выбери способ входа в NexLauncher. Сейчас доступен локальный профиль; аккаунт NEX появится после запуска нашего сайта.",
+                    color = Color(0xFF9EADBC),
+                    fontSize = 13.sp
+                )
+                Text("ЛОКАЛЬНЫЙ АККАУНТ", color = Color(0xFFB7F36B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                OutlinedTextField(
+                    value = nickname,
+                    onValueChange = onNicknameChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Игровой ник") },
+                    placeholder = { Text("Например, NexPlayer") }
+                )
+                Text(
+                    "От 3 до 16 символов: латинские буквы, цифры и _. Ник хранится как локальный профиль на этом устройстве.",
+                    color = Color(0xFF82909E),
+                    fontSize = 10.sp
+                )
+                Button(
+                    onClick = onContinue,
+                    enabled = validNickname,
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF11170D)),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Text("ПРОДОЛЖИТЬ КАК $nickname", fontWeight = FontWeight.Black)
+                }
+                Surface(
+                    color = Color.White.copy(alpha = 0.035f),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("АККАУНТ NEX", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Регистрация и вход через сайт NEX появятся позже. Microsoft-вход в NexLauncher не используется.", color = Color(0xFF91A0AE), fontSize = 11.sp)
+                        Tag("СКОРО")
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            "Локальный профиль не подтверждает владение Minecraft и не обеспечивает вход на серверы с обязательной лицензионной проверкой.",
+            color = Color(0xFF718092),
+            fontSize = 10.sp
+        )
     }
 }
